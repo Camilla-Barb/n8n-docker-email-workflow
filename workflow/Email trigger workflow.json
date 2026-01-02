@@ -1,0 +1,461 @@
+{
+  "name": "Email trigger workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5a1502d7-96f2-401a-90a9-9b869d6c2faa",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "SU8bfcOEZmsICvlD",
+          "name": "IMAP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b5eeecec-4cb5-4019-86bf-2187e9b99677",
+              "name": "from",
+              "value": "={{$json.from.email || $json.from}}",
+              "type": "string"
+            },
+            {
+              "id": "28d2035e-e9a2-46fb-9457-a2b648eadb20",
+              "name": "name",
+              "value": "={{$json.from.name || \"there\"}}",
+              "type": "string"
+            },
+            {
+              "id": "b984b181-2b38-4258-8ac4-d39143fffbde",
+              "name": "subject",
+              "value": "={{$json.subject}}",
+              "type": "string"
+            },
+            {
+              "id": "3affbee6-74f6-4d33-815c-2e8dc02ba664",
+              "name": "body",
+              "value": "={{$json.textPlain || $json.textHtml || \"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "0ef5db7c-4fa0-460f-a1de-6623d9c53448",
+              "name": "body_lower",
+              "value": "={{($json.textPlain || \"\").toLowerCase()}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f658a190-88a2-4745-9d93-e07e3751c0cf",
+      "name": "Prepare Email Text"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "pricing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "fa0aac26-1beb-4d8d-96d7-fd61bffca0ff"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pricing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "926728b9-4118-4d18-8528-dbb72b99bd1c",
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "partnership",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "partnership"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6847a59c-a0fa-435f-9b9e-a1b55536649c",
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "072f3cd7-bce2-4b21-b872-94ea50eb196c",
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "pricing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no pricing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4d12d520-0b26-4147-a2f1-0f7749ead5a0",
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "partnership",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no partnership"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "64755824-d00d-4885-89d0-d9c7a6a14174",
+                    "leftValue": "={{$json.body_lower}}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no help"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "de09d423-ea2f-425d-aaba-56cd1b6bc612",
+      "name": "Detect Keyword"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -208
+      ],
+      "id": "03fcdfb6-4f26-4b0e-90f5-7356768cd0e8",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "barbiericamilla99@gmail.com",
+        "toEmail": "{{$json.from}}",
+        "subject": "=Re: {{$json.subject}}",
+        "html": "Dear {{$json.name}},\nThank you for reaching out to us.\nWe've received your message and our team will review it\ncarefully. A member of our team will respond within 24-48\nhours.\nIn the meantime, you might find these resources helpful:\n- Website: [URL]\n- FAQ: [URL]\n- Blog: [URL]\nIf your matter is time-sensitive, please reply with \"URGENT\"\nin the subject line and we'll prioritize your request.\nWe appreciate your patience and look forward to assisting you.\n\nBest regards,\n[Your Company] Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        160
+      ],
+      "id": "0d36634c-085f-4107-bf5d-ab8ce1d8249f",
+      "name": "No keywords match",
+      "webhookId": "2998ef7e-7183-4638-8b62-7e2b049112b3",
+      "credentials": {
+        "smtp": {
+          "id": "HZewGgf8tO2lKlzp",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "=barbiericamilla99@gmail.com",
+        "toEmail": "={{ $json.from }}",
+        "subject": "=Re: {{ $json.subject }}",
+        "html": "Dear {{$json.name}},\nThank you for reaching out about potential collaboration\nopportunities.\nWe're always interested in exploring strategic partnerships\nthat create mutual value. Our partnerships team carefully\nreviews each inquiry to ensure alignment with our mission and\ncapabilities.\nTo help us evaluate this opportunity, could you please share:\n- Your company background\n- Proposed partnership model\n- Expected outcomes\n- Timeline considerations\nWe typically respond to partnership inquiries within 2-3\nbusiness days.\nLooking forward to learning more about your proposal.\nBest regards,\n[Your Company]\nPartnerships Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        -96
+      ],
+      "id": "3e1769d8-e242-4231-a3f5-a345eadbfb07",
+      "name": "Partnership",
+      "webhookId": "44d737e3-d260-434b-a160-11fdca78c14e",
+      "credentials": {
+        "smtp": {
+          "id": "HZewGgf8tO2lKlzp",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "barbiericamilla99@gmail.com",
+        "toEmail": "={{ $json.from }}",
+        "subject": "Re: {{ $json.subject }}",
+        "html": "Dear {{$json.name}},\nThank you for contacting our support team.\nWe've received your inquiry and want to help resolve your\nissue as quickly as possible.\nHere are some resources that might help immediately:\n- Help Center: [URL]\n- Documentation: [URL]\n- Video Tutorials: [URL]\n- Community Forum: [URL]\nIf you need direct assistance, please reply to this email\nwith:\n1. Detailed description of the issue\n2. Screenshots (if applicable)\n3. Your account information\n4. Any error messages you received\nOur support team typically responds within 4 hours during\nbusiness hours (Mon-Fri, 9 AM - 6 PM EST).\nFor urgent issues, please include \"URGENT\" in your subject\nline.\n\nBest regards,\n[Your Company]\nSupport Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        32
+      ],
+      "id": "034b8dee-9625-4cb2-b993-0324d2b59a8a",
+      "name": "Help",
+      "webhookId": "5a7e033f-4677-4b2f-b404-f3dcc3485510",
+      "credentials": {
+        "smtp": {
+          "id": "HZewGgf8tO2lKlzp",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "barbiericamilla99@gmail.com",
+        "toEmail": "={{$json.from}}",
+        "subject": "=Re: {{$json.subject}}",
+        "html": "=Dear {{$json.name}},\n\nThank you for your interest in our services.\n\nOur pricing structure is flexible and tailored to your needs. The cost varies depending on:\n- Scale of implementation\n- Features required\n- Support level\n- Contract duration\n\nI'd be happy to schedule a brief call to provide a customized quote.\n\nBest regards\nCaso 0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        -208
+      ],
+      "id": "413afa43-464b-4fe3-a1e6-21c8539ba22f",
+      "name": "Pricing",
+      "webhookId": "2a6ff55b-19f5-40ed-9b98-7c3e0b8cde19",
+      "credentials": {
+        "smtp": {
+          "id": "HZewGgf8tO2lKlzp",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Prepare Email Text": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ],
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "from": "c.barbieri4@students.uninettunouniversity.net",
+          "name": "Email Test",
+          "subject": "Pricing Inquiry",
+          "body": "Hello I need pricing information",
+          "body_lower": "hello i need pricing information"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Text": {
+      "main": [
+        [
+          {
+            "node": "Detect Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Keyword": {
+      "main": [
+        [
+          {
+            "node": "Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Partnership",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Help",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No keywords match",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No keywords match",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No keywords match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Detect Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "be1af24a-0324-40fb-abc0-605cf9497630",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44956672182c63e36b62abbbafbfa37066c038f411e99ff7d42b001fb580cafb"
+  },
+  "id": "AWUNgBmQ7HdXsNDz",
+  "tags": []
+}
